@@ -23,19 +23,19 @@ jobs:
           DRIVER: ${{ inputs.driver_sha }}
           ADAPTER: ${{ inputs.adapter_sha }}
         run: '[[ "$DRIVER" =~ ^[0-9a-f]{40}$ && "$ADAPTER" =~ ^[0-9a-f]{40}$ ]]'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: cubrid-lab/cubrid-client
           ref: ${{ inputs.driver_sha }}
           path: driver
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: cubrid-lab/drizzle-cubrid
           ref: ${{ inputs.adapter_sha }}
           path: adapter
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Build distributable packages
@@ -44,7 +44,7 @@ jobs:
           for project in driver adapter; do
             (cd "$project" && npm ci && npm run build && npm pack --pack-destination ../archives)
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: candidate-packages
           path: archives/*.tgz
@@ -73,16 +73,16 @@ jobs:
       TZ: ${{ matrix.timezone }}
       COOKBOOK_PROFILE: ${{ github.event_name == 'workflow_dispatch' && 'candidate' || 'released' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - if: github.event_name == 'workflow_dispatch'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: candidate-packages
           path: archives
