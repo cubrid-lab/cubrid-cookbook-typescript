@@ -45,7 +45,7 @@ Configuration defaults to `CUBRID_HOST=127.0.0.1`, `CUBRID_PORT=33000`, `CUBRID_
 | Parse and bound HTTP pagination, close the server and pool | [Request handler](src/http.mts) and [server](src/server.mts) |
 | Define tables and relations, create and seed them | [Schema](src/schema.mts) and [migrations](migrations) |
 | Preview and apply SQL migrations, including a second run | [Migration CLI](src/migrate.mts) |
-| Verify a duplicate item rolls back an order and a failed migration rolls back its first write and journal entry | [Live tests](tests/smoke.mts) |
+| Check the migration error against the catalog, stored rows, and migration journal after rollback | [Live tests](tests/smoke.mts) |
 | Consume public package exports from TypeScript ESM and CommonJS | [ESM](src/store.mts) and [CommonJS](tests/imports.cts) |
 
 ## Verify a release or candidate

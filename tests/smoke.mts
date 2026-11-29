@@ -42,12 +42,23 @@ try {
   assert.deepEqual(result.applied.map(m => m.id), preview.pending.map(m => m.id));
   assert.deepEqual((await migrate(db, options)).applied, []);
 
-  // A duplicate key in statement two must undo statement one and its journal entry.
+  // The duplicate key must undo the table creation and insert in the same file.
   await cp("./migrations", folder, { recursive: true });
-  await writeFile(join(folder, "0003_refused.sql"),
-    "INSERT INTO cb_items VALUES (99, 1, 'Temporary');\nINSERT INTO cb_items VALUES (10, 1, 'Duplicate');\n");
-  await assert.rejects(migrate(db, { ...options, migrationsFolder: folder }), error =>
-    error instanceof CubridMigrationError && error.code === "statement-failed" && error.statement?.index === 2);
+  await writeFile(join(folder, "0003_refused.sql"), [
+    "CREATE TABLE cb_failed_example (id INTEGER PRIMARY KEY);",
+    "INSERT INTO cb_items VALUES (99, 1, 'Temporary');",
+    "INSERT INTO cb_items VALUES (10, 1, 'Duplicate');",
+  ].join("\n"));
+  await assert.rejects(migrate(db, { ...options, migrationsFolder: folder }), error => {
+    assert.ok(error instanceof CubridMigrationError);
+    assert.equal(error.code, "statement-failed");
+    assert.equal(error.statement?.index, 3);
+    assert.equal(error.statement?.line, 3);
+    assert.match(error.message, /0003_refused\.sql/);
+    assert.match(error.message, /transaction (?:is|was) rolled back/);
+    return true;
+  });
+  assert.deepEqual(await pool.query("SELECT class_name FROM db_class WHERE class_name = 'cb_failed_example'"), []);
   assert.deepEqual(await pool.query("SELECT id FROM cb_items WHERE id = 99"), []);
   assert.deepEqual(await pool.query("SELECT id FROM cb_migrations WHERE id = 3"), []);
 
