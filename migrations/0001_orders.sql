@@ -1,0 +1,4 @@
+CREATE TABLE cb_orders (id INT PRIMARY KEY, customer VARCHAR(100) NOT NULL, placed DATETIME NOT NULL);
+CREATE TABLE cb_items (id INT PRIMARY KEY, order_id INT NOT NULL, product VARCHAR(100) NOT NULL, FOREIGN KEY (order_id) REFERENCES cb_orders(id));
+CREATE TABLE cb_batches (id NUMERIC(20,0) PRIMARY KEY);
+CREATE TABLE cb_labels (id INT PRIMARY KEY, batch_id NUMERIC(20,0) NOT NULL, FOREIGN KEY (batch_id) REFERENCES cb_batches(id));

@@ -1,0 +1,24 @@
+{
+  "name": "cubrid-cookbook-typescript",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "cjs": "tsc -p tsconfig.cjs.json && node dist/tests/imports.cjs",
+    "migrate": "node dist/src/migrate.mjs",
+    "start": "node dist/src/server.mjs",
+    "smoke": "node dist/tests/smoke.mjs",
+    "verify": "npm run build && node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "cubrid-client": "1.6.0",
+    "drizzle-cubrid": "0.3.2",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3"
+  }
+}

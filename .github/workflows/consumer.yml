@@ -1,0 +1,101 @@
+name: CUBRID consumer
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      driver_sha:
+        description: Full reviewed cubrid-lab/cubrid-client commit for candidate tarball
+        required: true
+      adapter_sha:
+        description: Full reviewed cubrid-lab/drizzle-cubrid commit for candidate tarball
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  candidates:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require immutable source revisions
+        env:
+          DRIVER: ${{ inputs.driver_sha }}
+          ADAPTER: ${{ inputs.adapter_sha }}
+        run: '[[ "$DRIVER" =~ ^[0-9a-f]{40}$ && "$ADAPTER" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          repository: cubrid-lab/cubrid-client
+          ref: ${{ inputs.driver_sha }}
+          path: driver
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cubrid-lab/drizzle-cubrid
+          ref: ${{ inputs.adapter_sha }}
+          path: adapter
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build distributable packages
+        run: |
+          mkdir archives
+          for project in driver adapter; do
+            (cd "$project" && npm ci && npm run build && npm pack --pack-destination ../archives)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-packages
+          path: archives/*.tgz
+
+  orders:
+    needs: candidates
+    if: >-
+      always() && !cancelled() &&
+      (needs.candidates.result == 'success' || needs.candidates.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        peers: [minimum, current]
+        timezone: [Asia/Seoul, America/New_York]
+    services:
+      database:
+        image: cubrid/cubrid:11.4@sha256:a8c8792f8092cb4ddf200cf0ab1bb6caac164194d9aec9d6ff2a828c3ec1b604
+        env:
+          CUBRID_DB: testdb
+        ports:
+          - 33000:33000
+        options: --shm-size=512m
+    env:
+      TZ: ${{ matrix.timezone }}
+      COOKBOOK_PROFILE: ${{ github.event_name == 'workflow_dispatch' && 'candidate' || 'released' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-packages
+          path: archives
+      - name: Install matrix packages
+        env:
+          PEERS: ${{ matrix.peers }}
+        run: |
+          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.6.0; fi
+          if [[ "$COOKBOOK_PROFILE" == candidate ]]; then
+            npm install --no-save --package-lock=false ./archives/*.tgz "drizzle-orm@$orm"
+          else
+            npm install --no-save --package-lock=false "cubrid-client@$driver" "drizzle-orm@$orm"
+          fi
+          node -e "for (const p of ['cubrid-client','drizzle-cubrid','drizzle-orm']) console.log(p, require('./node_modules/'+p+'/package.json').version)"
+      - run: npm run build && node scripts/wait.mjs
+      - run: npm run verify
