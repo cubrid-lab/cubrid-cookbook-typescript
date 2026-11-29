@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "first:connection": "node dist/examples/first-connection/index.mjs",
     "cjs": "tsc -p tsconfig.cjs.json && node dist/tests/imports.cjs",
     "migrate": "node dist/src/migrate.mjs",
     "start": "node dist/src/server.mjs",

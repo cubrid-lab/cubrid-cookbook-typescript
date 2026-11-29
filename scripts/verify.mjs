@@ -3,12 +3,13 @@ import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 
 const profile = process.env.COOKBOOK_PROFILE ?? "released";
-assert.ok(["released", "candidate"].includes(profile), "COOKBOOK_PROFILE must be released or candidate");
+assert.ok(["released", "candidate", "driver-release", "adapter-release"].includes(profile),
+  "Unknown COOKBOOK_PROFILE");
 
 const compiler = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.cjs.json"],
   { encoding: "utf8" });
 if (compiler.error) throw compiler.error;
-if (profile === "released") {
+if (profile === "released" || profile === "adapter-release") {
   assert.equal(compiler.status, 1, "The pinned driver is expected to fail its CommonJS consumer compile");
   const diagnostics = compiler.stdout.trim().split("\n");
   assert.equal(diagnostics.length, 1, compiler.stdout + compiler.stderr);
@@ -28,6 +29,7 @@ if (profile === "released") {
   assert.equal(compiler.status, 0, compiler.stdout + compiler.stderr);
   run("dist/tests/imports.cjs");
 }
+run("dist/examples/first-connection/index.mjs");
 run("dist/tests/smoke.mjs");
 
 function run(file) {

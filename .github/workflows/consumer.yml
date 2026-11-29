@@ -17,6 +17,9 @@ jobs:
   candidates:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    outputs:
+      driver_integrity: ${{ steps.pack.outputs.driver_integrity }}
+      adapter_integrity: ${{ steps.pack.outputs.adapter_integrity }}
     steps:
       - name: Require immutable source revisions
         env:
@@ -39,15 +42,54 @@ jobs:
         with:
           node-version: 22
       - name: Build distributable packages
+        id: pack
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir archives
           for project in driver adapter; do
             (cd "$project" && npm ci && npm run build && npm pack --pack-destination ../archives)
           done
+          echo "driver_integrity=sha512-$(openssl dgst -sha512 -binary archives/cubrid-client-*.tgz | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "adapter_integrity=sha512-$(openssl dgst -sha512 -binary archives/drizzle-cubrid-*.tgz | base64 -w0)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: candidate-packages
           path: archives/*.tgz
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: driver-release-test
+          path: archives/cubrid-client-*.tgz
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: adapter-release-test
+          path: archives/drizzle-cubrid-*.tgz
+          if-no-files-found: error
+          overwrite: true
+
+  driver-release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: candidates
+    uses: ./.github/workflows/release-consumer.yml
+    with:
+      cookbook_ref: ${{ github.sha }}
+      library: cubrid-client
+      artifact_name: driver-release-test
+      integrity: ${{ needs.candidates.outputs.driver_integrity }}
+
+  adapter-release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: candidates
+    uses: ./.github/workflows/release-consumer.yml
+    with:
+      cookbook_ref: ${{ github.sha }}
+      library: drizzle-cubrid
+      artifact_name: adapter-release-test
+      integrity: ${{ needs.candidates.outputs.adapter_integrity }}
 
   orders:
     needs: candidates

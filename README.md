@@ -1,6 +1,10 @@
 # CUBRID TypeScript Cookbook
 
-Run a small order API against CUBRID 11.4. The customer lookup uses a typed driver pool and prepared parameters. The paginated order list uses Drizzle relations. Both read the same seed orders.
+Start with a single TypeScript file that connects to CUBRID 11.4, commits a row, verifies a rollback, and reads the committed row with Drizzle. Then run a small order API that uses a typed driver pool and Drizzle relations with the same seed data.
+
+## Get started
+
+Follow [your first CUBRID connection from TypeScript](examples/first-connection/README.md) to start a disposable database and run the example. The same file runs in the Cookbook's live verification.
 
 ## Start the API
 
@@ -41,6 +45,7 @@ Configuration defaults to `CUBRID_HOST=127.0.0.1`, `CUBRID_PORT=33000`, `CUBRID_
 
 | Task | Copy from |
 | --- | --- |
+| Connect, bind parameters, commit, roll back, and compare a driver query with Drizzle | [First connection](examples/first-connection/index.mts) |
 | Bind a customer's name, fetch an ordered page with items, insert an order and its item atomically | [Order store](src/store.mts) |
 | Parse and bound HTTP pagination, close the server and pool | [Request handler](src/http.mts) and [server](src/server.mts) |
 | Define tables and relations, create and seed them | [Schema](src/schema.mts) and [migrations](migrations) |
@@ -50,7 +55,7 @@ Configuration defaults to `CUBRID_HOST=127.0.0.1`, `CUBRID_PORT=33000`, `CUBRID_
 
 ## Verify a release or candidate
 
-`npm run verify` builds the ESM recipes, checks the CommonJS consumer and calls the HTTP API against the database. Use a dedicated database with no existing cookbook tables for first-run migration checks. The smoke test can also run again against its own seeded database. The production migration folder contains only valid migrations. The test creates the failing migration in a temporary directory.
+`npm run verify` builds the recipes, runs the first-connection example, checks the CommonJS consumer and calls the HTTP API against the database. Use a dedicated database with no existing cookbook tables for first-run migration checks. The smoke test can also run again against its own seeded database. The example migration folder contains only valid migrations. The test creates the failing migration in a temporary directory.
 
 TypeScript checks recipe code in strict Node16 module-resolution mode. ESM and CommonJS resolve from the installed packages without path aliases. The compiler skips checking third-party declaration internals because Drizzle ORM ships declarations for optional database drivers.
 
@@ -65,6 +70,8 @@ TZ=Asia/Seoul COOKBOOK_PROFILE=candidate npm run verify
 TZ=America/New_York COOKBOOK_PROFILE=candidate npm run verify
 ```
 
-The manual **CUBRID consumer** workflow accepts two full reviewed upstream commit SHAs, builds their npm tarballs, then runs the same public consumer against both supported ORM endpoints and both time zones. It requires a successful typed CommonJS compile and runtime import, the correct local 02:30 wall clock, and an independent label for each NUMERIC key. It does not publish packages.
+The manual **CUBRID consumer** workflow accepts two full reviewed upstream commit SHAs and builds their npm tarballs. It runs the same quickstart and order suite three ways: both candidates together, the driver candidate with published Drizzle, and the adapter candidate with published driver peers. Each run covers minimum and current ORM versions in both time zones. The paired run requires typed CommonJS, correct local DATETIME and exact NUMERIC relationships.
+
+The [reusable release gate](.github/workflows/release-consumer.yml) takes the npm tarball from the calling release run and verifies its SHA-512 before installing it. It verifies every fix owned by the package being released. The companion stays pinned to the older npm versions above, so its documented gaps can still be asserted while the two libraries publish independently. Update the companion pins and expectations together after new versions ship, then advance both release workflows to the reviewed Cookbook commit.
 
 This repository exercises the external consumer coverage tracked by [cubrid-client #305](https://github.com/cubrid-lab/cubrid-client/issues/305). Licensed under [MIT](LICENSE).
