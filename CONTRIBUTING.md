@@ -9,9 +9,9 @@ This repository holds runnable TypeScript recipes for CUBRID and checks that the
 3. In the pull request, record what you ran: commands, time zones, package versions and their source (npm or a tarball), and workflow run links.
 4. A maintainer reviews and merges. Release workflows in the driver and adapter call this repository at a pinned commit, so a merged change to the release gate reaches them only after they are repinned (see [below](#reusable-release-gate)).
 
-This repository also follows the CUBRID Lab [PR review standard](https://github.com/cubrid-lab/.github/blob/main/docs/PR_REVIEW_STANDARD.md): check automated review results and reply to every review comment before merging, get an independent review for library code, public API, CI/publish workflows and release notes, and never approve your own PR.
-
 A change to a recipe, a package baseline or a verified support claim updates the matching documentation and expected output in the same pull request: the README, the [adaptation guide](docs/order-api.md), [expectations](tests/expectations.mts) and the assertions in [`tests/smoke.mts`](tests/smoke.mts). Versions and status live in [`package.json`](package.json), [`package-lock.json`](package-lock.json), [`tests/expectations.mts`](tests/expectations.mts) and the [workflows](.github/workflows); update those files rather than copying versions into new places.
+
+This repository also follows the CUBRID Lab [PR review standard](https://github.com/cubrid-lab/.github/blob/main/docs/PR_REVIEW_STANDARD.md): check automated review results and reply to every review comment before merging, get an independent review for library code, public API, CI/publish workflows and release notes, and never approve your own PR. Where another rule in this guide asks for less, the standard applies.
 
 ## Run the checks
 
