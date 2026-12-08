@@ -133,7 +133,7 @@ jobs:
         env:
           PEERS: ${{ matrix.peers }}
         run: |
-          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.0; fi
+          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.1; fi
           if [[ "$COOKBOOK_PROFILE" == candidate ]]; then
             npm install --no-save --package-lock=false ./archives/*.tgz "drizzle-orm@$orm"
           else

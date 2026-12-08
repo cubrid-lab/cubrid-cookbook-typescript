@@ -84,7 +84,21 @@ jobs:
           if (p.name !== process.env.LIBRARY || !p.version) process.exit(1);
           console.log(`${p.name}@${p.version}`);
           NODE
-          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.0; fi
+          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.1; fi
+          if [[ "$LIBRARY" == drizzle-cubrid && "$PEERS" == minimum ]]; then
+            # The minimum driver is the floor the candidate declares, not a constant.
+            driver=$(MANIFEST="$manifest" node <<'NODE'
+          const range = JSON.parse(process.env.MANIFEST).peerDependencies?.['cubrid-client'];
+          const floor = /^\s*(?:>=\s*|\^)(\d+\.\d+\.\d+)(?:\s|$)/.exec(range ?? '');
+          if (!floor) {
+            console.error(`Cannot read a cubrid-client floor from peerDependencies: ${JSON.stringify(range)}`);
+            process.exit(1);
+          }
+          console.log(floor[1]);
+          NODE
+            )
+            echo "cubrid-client floor from the candidate's peerDependencies: $driver"
+          fi
           if [[ "$LIBRARY" == cubrid-client ]]; then
             companion="drizzle-cubrid@0.3.3"
             profile="driver-release"
@@ -96,6 +110,9 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund --no-save --package-lock=false "$archive" "$companion" "drizzle-orm@$orm"
           # The installed package must be the verified archive, whatever version it declares.
           test "$(node -p "require('./node_modules/.package-lock.json').packages['node_modules/$LIBRARY'].integrity")" = "$INTEGRITY"
+          if [[ "$LIBRARY" == drizzle-cubrid ]]; then
+            test "$(node -p "require('./node_modules/cubrid-client/package.json').version")" = "$driver"
+          fi
           echo "COOKBOOK_PROFILE=$profile" >> "$GITHUB_ENV"
           printf 'Tested archive %s with integrity %s, companion %s, ORM %s, TZ %s.\n' \
             "$(basename "$archive")" "$INTEGRITY" "$companion" "$orm" "$TZ" >> "$GITHUB_STEP_SUMMARY"
