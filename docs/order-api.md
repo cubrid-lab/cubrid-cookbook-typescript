@@ -81,17 +81,19 @@ Leave `orderRelations` and `itemRelations` as they are. `cb_batches` and `cb_lab
 
 ### 3. Request validation in `src/http.mts`
 
-`validText()` accepts up to 100 characters because both sample text columns are `VARCHAR(100)`. Give it your column lengths:
+`validText()` limits text to 100 because both sample text columns are `VARCHAR(100)`. It uses `value.length`, which counts UTF-16 code units, so an emoji counts as two. Give it your column lengths and, for a UTF-8 database, count code points instead:
 
 ```ts
 function validText(value: unknown, max: number): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= max;
+  return typeof value === "string" && value.length > 0 && [...value].length <= max;
 }
 ```
 
 and call it as `validText(value.customer, 80)` and `validText(value.product, 40)` in `isOrder()`. A longer value then returns HTTP 400. Without this change it reaches the database, which rejects it, and the API returns HTTP 500.
 
-`validId()` accepts 1 to 2147483647, the range of CUBRID `INT`.
+In an ISO-8859-1 database, including the one the README's `docker run` command creates (`en_US`), the column length counts bytes. Use `Buffer.byteLength(value) <= max` there.
+
+`validId()` accepts only 1 to 2147483647. CUBRID `INT` also holds zero and negative values, so change that check if your keys use them.
 
 ### 4. Build and run
 

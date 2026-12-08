@@ -24,7 +24,7 @@ node scripts/wait.mjs             # wait for a CUBRID 11.4 broker
 npm run first:connection
 npm run migrate -- --dry-run
 npm run migrate
-npm start                         # order API on 127.0.0.1:3000
+npm start                         # order API on 127.0.0.1:3000; runs until stopped, so stop it or use another terminal for what follows
 TZ=Asia/Seoul npm run verify      # build, first connection, CommonJS consumer, smoke test
 TZ=America/New_York npm run verify
 ```
