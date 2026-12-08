@@ -84,9 +84,9 @@ jobs:
           if (p.name !== process.env.LIBRARY || !p.version) process.exit(1);
           console.log(`${p.name}@${p.version}`);
           NODE
-          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.6.0; fi
+          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.0; fi
           if [[ "$LIBRARY" == cubrid-client ]]; then
-            companion="drizzle-cubrid@0.3.2"
+            companion="drizzle-cubrid@0.3.3"
             profile="driver-release"
           else
             companion="cubrid-client@$driver"
@@ -94,6 +94,8 @@ jobs:
           fi
           npm ci --ignore-scripts --no-audit --no-fund
           npm install --ignore-scripts --no-audit --no-fund --no-save --package-lock=false "$archive" "$companion" "drizzle-orm@$orm"
+          # The installed package must be the verified archive, whatever version it declares.
+          test "$(node -p "require('./node_modules/.package-lock.json').packages['node_modules/$LIBRARY'].integrity")" = "$INTEGRITY"
           echo "COOKBOOK_PROFILE=$profile" >> "$GITHUB_ENV"
           printf 'Tested archive %s with integrity %s, companion %s, ORM %s, TZ %s.\n' \
             "$(basename "$archive")" "$INTEGRITY" "$companion" "$orm" "$TZ" >> "$GITHUB_STEP_SUMMARY"
