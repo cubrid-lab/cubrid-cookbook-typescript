@@ -89,7 +89,9 @@ jobs:
             # The minimum driver is the floor the candidate declares, not a constant.
             driver=$(MANIFEST="$manifest" node <<'NODE'
           const range = JSON.parse(process.env.MANIFEST).peerDependencies?.['cubrid-client'];
-          const floor = /^\s*(?:>=\s*|\^)(\d+\.\d+\.\d+)(?:\s|$)/.exec(range ?? '');
+          // Only one interval: ">=X.Y.Z", ">=X.Y.Z <V" or "^X.Y.Z". Anything else
+          // (an || alternative, a hyphen range, a prerelease) could hide a lower floor.
+          const floor = /^\s*(?:>=\s*|\^)(\d+\.\d+\.\d+)(?:\s+<\s*\d+(?:\.\d+){0,2})?\s*$/.exec(range ?? '');
           if (!floor) {
             console.error(`Cannot read a cubrid-client floor from peerDependencies: ${JSON.stringify(range)}`);
             process.exit(1);
