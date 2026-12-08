@@ -9,7 +9,9 @@ import { connection } from "../src/connection.cjs";
 import { migrate, CubridMigrationError } from "drizzle-cubrid/migrator";
 import { openStore } from "../src/store.mjs";
 import { orderServer } from "../src/http.mjs";
+import { expectations } from "./expectations.mjs";
 
+const { driver, adapter } = expectations();
 const store = openStore();
 const { db, pool } = store;
 const options = { migrationsTable: "cb_migrations", migrationsFolder: "./migrations" };
@@ -23,10 +25,8 @@ try {
     const [row] = await local.query<{ ordinary: Date }>(
       "SELECT DATETIME'2024-04-02 02:30:00' AS ordinary FROM db_root");
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const profile = process.env.COOKBOOK_PROFILE ?? "released";
-    const releasedDriver = profile === "released" || profile === "adapter-release";
     if (zone === "America/New_York" || zone === "Asia/Seoul") {
-      assert.equal(row.ordinary.getHours(), releasedDriver && zone === "America/New_York" ? 3 : 2);
+      assert.equal(row.ordinary.getHours(), !driver.fixed && zone === "America/New_York" ? 3 : 2);
       assert.equal(row.ordinary.getMinutes(), 30);
       console.log(`Default-local DATETIME in ${zone}: ${row.ordinary.getHours()}:30`);
     }
@@ -100,16 +100,9 @@ try {
     with: { labels: { columns: { id: true } } },
   });
   const childIds = rows.map(row => row.labels.map(label => label.id));
-  const profile = process.env.COOKBOOK_PROFILE ?? "released";
-  if (profile === "released" || profile === "driver-release") {
-    assert.equal(childIds.length, 2);
-    assert.ok(childIds[0].length === 1 && [1, 2].includes(childIds[0][0]));
-    assert.deepEqual(childIds[1], childIds[0], "Expected the pinned 0.3.2 NUMERIC relation regression");
-    console.log(`Confirmed released NUMERIC regression: both batches have label ${childIds[0][0]}.`);
-  } else {
-    assert.deepEqual(childIds, [[1], [2]], "Each batch must load its own label");
-    console.log("Distinct exact NUMERIC keys loaded their own labels.");
-  }
+  assert.ok(adapter.fixed, `No NUMERIC relation expectation for drizzle-cubrid@${adapter.version}`);
+  assert.deepEqual(childIds, [[1], [2]], "Each batch must load its own label");
+  console.log(`Distinct exact NUMERIC keys loaded their own labels with drizzle-cubrid@${adapter.version}.`);
 } finally {
   if (server.listening) await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
   await pool.close();

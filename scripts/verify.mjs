@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
+import { expectations } from "../dist/tests/expectations.mjs";
 
-const profile = process.env.COOKBOOK_PROFILE ?? "released";
-assert.ok(["released", "candidate", "driver-release", "adapter-release"].includes(profile),
-  "Unknown COOKBOOK_PROFILE");
+const { profile, driver, adapter } = expectations();
+for (const p of [driver, adapter]) {
+  console.log(`${p.name}@${p.version} (${p.source}): ${p.fixed ? "fixes required" : "documented gaps expected"}`);
+}
 
 const compiler = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.cjs.json"],
   { encoding: "utf8" });
 if (compiler.error) throw compiler.error;
-if (profile === "released" || profile === "adapter-release") {
-  assert.equal(compiler.status, 1, "The pinned driver is expected to fail its CommonJS consumer compile");
+if (!driver.fixed) {
+  assert.equal(compiler.status, 1, `cubrid-client@${driver.version} is expected to fail its CommonJS consumer compile`);
   const diagnostics = compiler.stdout.trim().split("\n");
   assert.equal(diagnostics.length, 1, compiler.stdout + compiler.stderr);
   assert.match(diagnostics[0], /tests\/imports\.cts\(\d+,\d+\): error TS1471: Module 'cubrid-client'/);
@@ -24,7 +26,7 @@ if (profile === "released" || profile === "adapter-release") {
   }
   assert.equal(typeof require("drizzle-cubrid").drizzle, "function");
   assert.equal(typeof require("drizzle-cubrid/migrator").migrate, "function");
-  console.log("Confirmed released TS1471 for require('cubrid-client').");
+  console.log(`Confirmed TS1471 for require('cubrid-client') with cubrid-client@${driver.version}.`);
 } else {
   assert.equal(compiler.status, 0, compiler.stdout + compiler.stderr);
   run("dist/tests/imports.cjs");

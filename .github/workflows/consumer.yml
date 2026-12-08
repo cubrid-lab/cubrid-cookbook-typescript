@@ -129,15 +129,17 @@ jobs:
           name: candidate-packages
           path: archives
       - name: Install matrix packages
+        shell: bash
         env:
           PEERS: ${{ matrix.peers }}
         run: |
-          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.6.0; fi
+          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.0; fi
           if [[ "$COOKBOOK_PROFILE" == candidate ]]; then
             npm install --no-save --package-lock=false ./archives/*.tgz "drizzle-orm@$orm"
           else
             npm install --no-save --package-lock=false "cubrid-client@$driver" "drizzle-orm@$orm"
+            npm audit signatures
           fi
-          node -e "for (const p of ['cubrid-client','drizzle-cubrid','drizzle-orm']) console.log(p, require('./node_modules/'+p+'/package.json').version)"
+          node -e "const t = require('./node_modules/.package-lock.json').packages; for (const p of ['cubrid-client','drizzle-cubrid','drizzle-orm']) { const e = t['node_modules/'+p]; console.log(p, e.version, e.resolved, e.integrity ?? '') }" | tee -a "$GITHUB_STEP_SUMMARY"
       - run: npm run build && node scripts/wait.mjs
       - run: npm run verify
