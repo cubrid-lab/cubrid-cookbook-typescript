@@ -23,7 +23,7 @@ A newer published version, or a tag, open pull request or candidate run, is not 
 
 ## Reader adoption
 
-Tracked in [#2](https://github.com/cubrid-lab/cubrid-cookbook-typescript/issues/2).
+Complete in [#2](https://github.com/cubrid-lab/cubrid-cookbook-typescript/issues/2).
 
 - The README covers prerequisites, the first connection, starting the order API, expected output and next steps.
 - [Adapt the order API](docs/order-api.md) maps the sample tables onto another schema and explains the sample's ID, UTC datetime, conflict and pool assumptions.

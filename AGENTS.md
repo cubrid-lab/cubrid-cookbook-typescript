@@ -13,7 +13,7 @@ Runnable TypeScript recipes for CUBRID, and a verifier that the exact published 
 - [`tests/expectations.mts`](tests/expectations.mts): which published versions carry which fixes
 - [`.github/workflows/consumer.yml`](.github/workflows/consumer.yml) and [`release-consumer.yml`](.github/workflows/release-consumer.yml): the CI matrix and the reusable release gate
 
-These files are the current contract. Do not copy versions or status from them into other documents.
+These files are the current contract. Do not copy versions or status from them into other documents; the one exception is the check descriptions in [`CONTRIBUTING.md`](CONTRIBUTING.md), which are updated together with the pins.
 
 ## Commands
 

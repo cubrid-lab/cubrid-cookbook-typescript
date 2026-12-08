@@ -2,7 +2,7 @@
 
 The [order API](../README.md#start-the-api) reads and writes two tables, `cb_orders` and `cb_items`. This guide shows where each table, column and assumption lives, and maps the sample onto a different pair of tables. Start from a checkout where `npm run verify` or the README flow already works.
 
-Four places describe the same tables, and none of them updates the others:
+Four places must change together when you point the API at other tables, and none of them updates the others:
 
 | File | What it holds |
 | --- | --- |
@@ -11,7 +11,7 @@ Four places describe the same tables, and none of them updates the others:
 | [`src/store.mts`](../src/store.mts) | The pool options, a handwritten SQL query, and the transaction that inserts an order and its item |
 | [`migrations/`](../migrations) | The SQL that creates and seeds the sample tables |
 
-[`src/http.mts`](../src/http.mts) also repeats two column limits in its request validation.
+[`src/http.mts`](../src/http.mts) also repeats the 100-character length limit in its request validation, as one check applied to both text fields.
 
 Changing `src/schema.mts` changes only what Drizzle generates. It does not rewrite the SQL string in `src/store.mts`, and it does not create, alter or drop any table. The Cookbook has no schema diffing, catalog introspection or Drizzle Kit integration. drizzle-cubrid documents what its migrator does and does not do in [MIGRATIONS.md](https://github.com/cubrid-lab/drizzle-cubrid/blob/main/docs/MIGRATIONS.md).
 
