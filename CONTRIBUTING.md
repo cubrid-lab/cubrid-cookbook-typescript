@@ -11,6 +11,8 @@ This repository holds runnable TypeScript recipes for CUBRID and checks that the
 
 A change to a recipe, a package baseline or a verified support claim updates the matching documentation and expected output in the same pull request: the README, the [adaptation guide](docs/order-api.md), [expectations](tests/expectations.mts) and the assertions in [`tests/smoke.mts`](tests/smoke.mts). Versions and status live in [`package.json`](package.json), [`package-lock.json`](package-lock.json), [`tests/expectations.mts`](tests/expectations.mts) and the [workflows](.github/workflows); update those files rather than copying versions into new places.
 
+This repository also follows the CUBRID Lab [PR review standard](https://github.com/cubrid-lab/.github/blob/main/docs/PR_REVIEW_STANDARD.md): check automated review results and reply to every review comment before merging, get an independent review for library code, public API, CI/publish workflows and release notes, and never approve your own PR. Where another rule in this guide asks for less, the standard applies.
+
 ## Run the checks
 
 You need Node.js 22 or later, npm and Docker. Start a disposable CUBRID 11.4 database as in the [first-connection example](examples/first-connection/README.md), then:
