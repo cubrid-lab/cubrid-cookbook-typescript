@@ -102,7 +102,7 @@ jobs:
             echo "cubrid-client floor from the candidate's peerDependencies: $driver"
           fi
           if [[ "$LIBRARY" == cubrid-client ]]; then
-            companion="drizzle-cubrid@0.3.3"
+            companion="drizzle-cubrid@0.4.0"
             profile="driver-release"
           else
             companion="cubrid-client@$driver"
