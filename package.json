@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "cubrid-client": "1.7.1",
-    "drizzle-cubrid": "0.3.3",
+    "drizzle-cubrid": "0.4.0",
     "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
