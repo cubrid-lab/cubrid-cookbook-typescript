@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 // 1.4.0 is the driver floor of drizzle-cubrid 0.x and predates both driver fixes; 1.7.0 and 1.7.1 carry both.
 const published: Record<string, Record<string, boolean>> = {
   "cubrid-client": { "1.4.0": false, "1.7.0": true, "1.7.1": true },
-  "drizzle-cubrid": { "0.3.3": true },
+  "drizzle-cubrid": { "0.3.3": true, "0.4.0": true },
 };
 const profiles = ["released", "candidate", "driver-release", "adapter-release"];
 
