@@ -14,7 +14,7 @@
     "verify": "npm run build && node scripts/verify.mjs"
   },
   "dependencies": {
-    "cubrid-client": "1.7.1",
+    "cubrid-client": "1.7.2",
     "drizzle-cubrid": "0.4.0",
     "drizzle-orm": "0.45.4"
   },

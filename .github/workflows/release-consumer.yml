@@ -84,7 +84,7 @@ jobs:
           if (p.name !== process.env.LIBRARY || !p.version) process.exit(1);
           console.log(`${p.name}@${p.version}`);
           NODE
-          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.1; fi
+          if [[ "$PEERS" == minimum ]]; then orm=0.44.1; driver=1.4.0; else orm=0.45.4; driver=1.7.2; fi
           if [[ "$LIBRARY" == drizzle-cubrid && "$PEERS" == minimum ]]; then
             # The minimum driver is the floor the candidate declares, not a constant.
             driver=$(MANIFEST="$manifest" node <<'NODE'
