@@ -34,7 +34,14 @@ export function orderServer(store: ReturnType<typeof openStore>) {
       }
       if (req.method !== "GET") return send(405, { error: "Use GET or POST" });
       const customer = searchParams.get("customer");
+      if (customer !== null && !validText(customer)) {
+        return send(400, { error: "Use a customer name of 1–100 characters" });
+      }
 
+      // Number("") is 0, so an empty value must not pass as offset 0.
+      if (searchParams.get("limit")?.trim() === "" || searchParams.get("offset")?.trim() === "") {
+        return send(400, { error: "Give limit and offset a value, or leave them out" });
+      }
       const limit = Number(searchParams.get("limit") ?? "20");
       const offset = Number(searchParams.get("offset") ?? "0");
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(offset) || offset < 0) {
@@ -56,7 +63,7 @@ function validId(value: unknown): value is number {
 }
 
 function validText(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= 100;
+  return typeof value === "string" && value.trim().length > 0 && value.length <= 100;
 }
 
 function isOrder(value: unknown): value is { id: number; itemId: number; customer: string; product: string } {

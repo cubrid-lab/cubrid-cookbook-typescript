@@ -85,11 +85,11 @@ Leave `orderRelations` and `itemRelations` as they are. `cb_batches` and `cb_lab
 
 ```ts
 function validText(value: unknown, max: number): value is string {
-  return typeof value === "string" && value.length > 0 && [...value].length <= max;
+  return typeof value === "string" && value.trim().length > 0 && [...value].length <= max;
 }
 ```
 
-and call it as `validText(value.customer, 80)` and `validText(value.product, 40)` in `isOrder()`. A longer value then returns HTTP 400. Without this change it reaches the database, which rejects it, and the API returns HTTP 500.
+and call it as `validText(value.customer, 80)` and `validText(value.product, 40)` in `isOrder()`, and `validText(customer, 80)` for the `customer` query parameter. An empty, whitespace-only or longer value then returns HTTP 400. Without this change it reaches the database, which rejects it, and the API returns HTTP 500.
 
 In an ISO-8859-1 database, including the one the README's `docker run` command creates (`en_US`), the column length counts bytes. Use `Buffer.byteLength(value) <= max` there.
 
