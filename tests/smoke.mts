@@ -75,12 +75,19 @@ try {
   assert.deepEqual(await (await fetch(url + "?customer=O%27Brien")).json(), [{ id: 2, customer: "O'Brien" }]);
   assert.equal((await fetch(url + "?limit=0")).status, 400);
   assert.equal((await fetch(url + "?customer=Ada&limit=101")).status, 400);
+  for (const query of ["?limit=", "?offset=", "?offset=%20", "?customer=", "?customer=%20%20"]) {
+    assert.equal((await fetch(url + query)).status, 400, query);
+  }
   assert.deepEqual(await (await fetch(url + "?customer=Ada&offset=1&limit=1")).json(), []);
   assert.equal((await fetch(url, { method: "POST", body: "order" })).status, 415);
   const post = (itemId: number) => fetch(url, {
     method: "POST", headers: { "content-type": "application/json; charset=utf-8" },
     body: JSON.stringify({ id: 99, customer: "Smoke", itemId, product: "Pencil" }),
   });
+  const blank = { id: 99, customer: "  ", itemId: 99, product: "Pencil" };
+  assert.equal((await fetch(url, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(blank),
+  })).status, 400);
   assert.equal((await post(10)).status, 409);
   assert.deepEqual(await store.byCustomer("Smoke"), []);
   assert.equal((await post(99)).status, 201);
