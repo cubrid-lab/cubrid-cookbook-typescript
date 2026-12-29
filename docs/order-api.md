@@ -113,6 +113,8 @@ curl -G 'http://127.0.0.1:3000/orders' --data-urlencode 'customer=Grace'
 
 The POST returns HTTP 201. The first GET returns the order with its line and a `placed` time in UTC, and the second returns `[{"id":1,"customer":"Grace"}]`. The row is stored in `shop_order` and `shop_order_line`.
 
+Only `GET` and `POST` are supported on `/orders`. Other methods return HTTP 405 with `Allow: GET, POST`; an unknown path returns HTTP 404.
+
 ## Assumptions in the sample
 
 **IDs.** The client supplies both IDs in the POST body; the database does not generate them. Both columns are `INT`, but `validId()` accepts only their positive values. For `AUTO_INCREMENT` or `BIGINT` keys, change the validation and the insert in `place()`. How the driver returns BIGINT and NUMERIC values is documented in [cubrid-client TYPES.md](https://github.com/cubrid-lab/cubrid-client/blob/main/docs/TYPES.md), and the adapter's numeric modes in [drizzle-cubrid SCHEMA.md](https://github.com/cubrid-lab/drizzle-cubrid/blob/main/docs/SCHEMA.md#numeric-types).

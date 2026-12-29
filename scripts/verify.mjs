@@ -8,6 +8,9 @@ for (const p of [driver, adapter]) {
   console.log(`${p.name}@${p.version} (${p.source}): ${p.fixed ? "fixes required" : "documented gaps expected"}`);
 }
 
+// Exercise HTTP method handling with a fake store before any CUBRID access.
+runTest("dist/tests/http-methods.test.mjs");
+
 const compiler = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.cjs.json"],
   { encoding: "utf8" });
 if (compiler.error) throw compiler.error;

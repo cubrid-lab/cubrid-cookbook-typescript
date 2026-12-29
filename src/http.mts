@@ -3,8 +3,8 @@ import type { openStore } from "./store.mjs";
 
 export function orderServer(store: ReturnType<typeof openStore>) {
   return createServer(async (req, res) => {
-    const send = (status: number, value: unknown) => {
-      res.writeHead(status, { "content-type": "application/json" });
+    const send = (status: number, value: unknown, headers: Record<string, string> = {}) => {
+      res.writeHead(status, { "content-type": "application/json", ...headers });
       res.end(JSON.stringify(value));
     };
     try {
@@ -32,7 +32,9 @@ export function orderServer(store: ReturnType<typeof openStore>) {
         await store.place(input.id, input.customer, input.itemId, input.product);
         return send(201, { id: input.id });
       }
-      if (req.method !== "GET") return send(405, { error: "Use GET or POST" });
+      if (req.method !== "GET") {
+        return send(405, { error: "Use GET or POST" }, { allow: "GET, POST" });
+      }
       const customer = searchParams.get("customer");
       if (customer !== null && !validText(customer)) {
         return send(400, { error: "Use a customer name of 1–100 characters" });
