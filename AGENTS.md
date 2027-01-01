@@ -52,6 +52,24 @@ TZ=America/New_York npm run verify
 
 `COOKBOOK_PROFILE` selects `released` (default), `candidate`, `driver-release` or `adapter-release`. Only `released` with npm packages verifies a published version. A tarball, tag, open pull request or candidate run is not a verified published combination.
 
+## Try it on a real CUBRID
+
+Before you change SQL, connections, types or transactions in an example, reproduce the current behavior on a real server. Run the same thing again after the change.
+
+```bash
+make try                             # start CUBRID in Docker and wait for it
+make csql SQL="SELECT VERSION()"     # run one statement; without SQL it opens the shell
+```
+
+Reproduce by running the example, and use `make csql` to look at the data. If `CUBRID_HOST`, `CUBRID_PORT` or `CUBRID_DATABASE` is set, make sure that it names this server.
+
+- If a command fails, for example because port 33000 is taken, stop and report it. Do not test another server instead.
+- Start both runs from the same data: use tables of your own, and recreate them in between. Check first which tables your run drops or rewrites, because the database may already hold the person's tables.
+- Show the person you work with the command, the CUBRID version and both results, and suggest that they run it themselves.
+- If Docker is not available, say that this was not run. Offline tests do not replace it.
+- Changes to documentation only do not need it.
+- When both runs are done, `make docker-down` stops CUBRID and keeps the data. If CUBRID was already running before you started, leave it running. Do not delete the Docker volumes unless the person asks: the data may be theirs.
+
 ## Rules
 
 - Run against a disposable CUBRID 11.4 database only. The checks create, insert into and drop tables. Use the `dba` account with an empty password only for a local disposable container.
