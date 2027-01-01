@@ -26,6 +26,20 @@ A change to a recipe, a package baseline or a verified support claim updates the
 
 This repository also follows the CUBRID Lab [PR review standard](https://github.com/cubrid-lab/.github/blob/main/docs/PR_REVIEW_STANDARD.md): check automated review results and reply to every review comment before merging, get an independent review for library code, public API, CI/publish workflows and release notes, and never approve your own PR. Where another rule in this guide asks for less, the standard applies.
 
+## Run CUBRID locally
+
+You need Docker with Compose v2 and `make`.
+
+```bash
+make try                             # start CUBRID, wait for it and run a first query
+make csql                            # open CUBRID's SQL shell; ;exit leaves it
+make csql SQL="SELECT VERSION()"     # run one statement
+make docker-down                     # stop it and keep the data
+```
+
+If port 33000 is taken, add `CUBRID_TEST_PORT=33522`, or any free port, to each command.
+The database is `testdb`, the user is `dba` and the password is empty.
+
 ## Run the checks
 
 You need Node.js 22 or later, npm and Docker. Start a disposable CUBRID 11.4 database as in the [first-connection example](examples/first-connection/README.md), then:
