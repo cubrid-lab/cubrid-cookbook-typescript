@@ -16,7 +16,7 @@ npm run build
 node scripts/wait.mjs
 ```
 
-If the broker does not become ready, inspect `docker logs cookbook-db`. For a disposable database you already started, set `CUBRID_HOST`, `CUBRID_PORT`, `CUBRID_DATABASE`, `CUBRID_USER`, or `CUBRID_PASSWORD` as needed before running the example.
+If the broker does not become ready, inspect `docker logs cookbook-db`. For a disposable database you already started, set `CUBRID_HOST`, `CUBRID_PORT`, `CUBRID_DATABASE`, `CUBRID_USER`, or `CUBRID_PASSWORD` as needed before running the example. `CUBRID_PORT` defaults to `33000` and accepts only decimal integers from `1` to `65535`.
 
 ## Run the example
 

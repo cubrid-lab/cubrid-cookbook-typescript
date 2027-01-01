@@ -10,6 +10,7 @@ for (const p of [driver, adapter]) {
 
 // This parser is deliberately tested before any example opens a CUBRID pool.
 runTest("dist/tests/server-port.test.mjs");
+runTest("dist/tests/broker-port.test.mjs");
 
 const compiler = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.cjs.json"],
   { encoding: "utf8" });
