@@ -57,12 +57,13 @@ TZ=America/New_York npm run verify
 Before you change SQL, connections, types or transactions in an example, reproduce the current behavior on a real server. Run the same thing again after the change.
 
 ```bash
-docker run -d --name cookbook-db --shm-size=512m -e CUBRID_DB=testdb -p 127.0.0.1:33000:33000 cubrid/cubrid:11.4
-until docker exec cookbook-db csql -u dba testdb -c "SELECT VERSION()"; do sleep 2; done
+docker run -d --name cookbook-db --shm-size=512m -e CUBRID_DB=testdb -p 127.0.0.1:33000:33000 cubrid/cubrid:11.4 &&
+  for _ in $(seq 60); do docker exec cookbook-db csql -u dba testdb -c "SELECT VERSION()" && break; sleep 5; done
 ```
 
-The second command waits until CUBRID answers. Use `csql` the same way, or run the example, to reproduce.
+The loop waits up to five minutes. If no version appears, or Docker reports that the name or port is taken, stop and report it; do not test another server. Reproduce by running the example, and use `csql` to look at the data. If `CUBRID_HOST`, `CUBRID_PORT` or `CUBRID_DATABASE` is set, make sure that it names this server.
 
+- Start both runs from the same data: use tables of your own, and recreate them in between.
 - Show the person you work with the command, the CUBRID version and both results, and suggest that they run it themselves.
 - If Docker is not available, say that this was not run. Offline tests do not replace it.
 - Changes to documentation only do not need it.
