@@ -127,11 +127,11 @@ docker ps -aq --filter label=com.docker.compose.project=cubrid-cookbook-typescri
 docker volume ls -q --filter label=com.docker.compose.project=cubrid-cookbook-typescript-verify-NNNN
 ```
 
-Start it, and repeat the settings on every command. Keep the default CUBRID 11.4: this cookbook runs its examples only on that version.
+Start it, and repeat the settings on every command. `CUBRID_VERSION=11.4` is written out because a value left in the shell could start another version, and this cookbook runs its examples only on CUBRID 11.4.
 
 ```bash
-make try COMPOSE_PROJECT_NAME=cubrid-cookbook-typescript-verify-NNNN CUBRID_TEST_PORT=33114
-make csql COMPOSE_PROJECT_NAME=cubrid-cookbook-typescript-verify-NNNN CUBRID_TEST_PORT=33114 SQL="SELECT VERSION()"
+make try COMPOSE_PROJECT_NAME=cubrid-cookbook-typescript-verify-NNNN CUBRID_TEST_PORT=33114 CUBRID_VERSION=11.4
+make csql COMPOSE_PROJECT_NAME=cubrid-cookbook-typescript-verify-NNNN CUBRID_TEST_PORT=33114 CUBRID_VERSION=11.4 SQL="SELECT VERSION()"
 ```
 
 For scripts and tests, set the whole connection, because a value left in the shell can point to another server: `CUBRID_HOST=127.0.0.1 CUBRID_PORT=33114 CUBRID_DATABASE=testdb CUBRID_USER=dba CUBRID_PASSWORD=`.
